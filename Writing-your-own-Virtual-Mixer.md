@@ -65,7 +65,7 @@ stop {
 The `gui` function is optional and enables users to set their own mixer controls using the GUI that they run locally.
 
 
-# Adding Options
+# Integrating with the JackTrip Virtual Studio UI
 
 In order for your mixer to be integrated into the JackTrip Visual Studio UI, you must supply a configuration JSON in a file named `config.json`. This needs to be within the specific mixer subdirectory under the `mixers` directory. Thus, the directory structure looks like:
 
