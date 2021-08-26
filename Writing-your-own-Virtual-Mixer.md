@@ -54,7 +54,7 @@ start {
 }
 ```
 
-The `stop` function frees all audio Synths on the server
+The `stop` function can simply free all audio Synths on the server.
 
 ```
 stop {
