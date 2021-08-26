@@ -36,7 +36,7 @@ start {
         
         // sends a SynthDef to the server. This does not start the execution yet.
         SynthDef("my_synth", {
-            ...implementation of my_synth
+            ...implementation of my_synth. 
         }).send(server);
 
 	server.sendMsg("/p_new", g, 1, 0);
