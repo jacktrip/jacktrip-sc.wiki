@@ -102,6 +102,20 @@ An Options object is as follows:
 }
 ```
 
+A conditions object consists of a variable, operator, and value. For example,
+the condition below says that this option will only be visible
+if the variable `autopan` has the value `true`. The stated variable must also
+exist as the "src" value in another option. The only supported operators are
+=, !=, >, >=, <, <=
+
+```
+{
+    "variable":"autopan",
+    "operator":"=",
+    "value":true
+}
+```
+
 The field determines the style of the form input in the VS Web UI and is dependent on the kind of form
 input you want to use.
 
