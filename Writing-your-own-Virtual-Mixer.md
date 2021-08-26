@@ -96,7 +96,8 @@ An Options object is as follows:
     "type":"",                 /* can be "number", "boolean", or "string" */
     "defaultVal":1,            /* the default value */
     "field": { }               /* the field object */
-    "conditions": []           /* an array of conditions that affect whether this option is currently settable */
+    "conditions": []           /* an array of conditions that affect whether 
+                                  this option is currently settable */
     }
 }
 ```
