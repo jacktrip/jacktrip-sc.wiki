@@ -21,7 +21,7 @@ The `new` function represents the class constructor. Arguments passed to new can
 }
 ```
 
-The `start` function implements a routine that (a) defines Synth implementations using `SynthDef` (b) sends the Synths to the server, and (c) signals `BaseMix` that the mix has started:
+The `start` function implements a routine that (a) defines Synth implementations using `SynthDef` (b) sends the Synths to the server, and (c) signals `BaseMix` that the mix has started. (Note the variable `server` is used in place of the more standard `s`).
 
 ```
 start {
