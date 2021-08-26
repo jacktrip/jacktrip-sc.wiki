@@ -88,7 +88,80 @@ Each `config.json` should be formatted as follows:
 }
 ```
 
+An Options object is as follows:
+```
+{
+    "src":"masterVolume",      /* the name of the instance variable being set by this option */
+    "label":"Master Volume",   /* the display name of the option in the VS web UI */
+    "type":"",                 /* can be "number", "boolean", or "string" */
+    "defaultVal":1,            /* the default value */
+    "field": { }               /* the field object */
+    "conditions": []           /* an array of conditions that affect whether this option is currently settable */
+    }
+}
+```
+
+The field determines the style of the form input in the VS Web UI and is dependent on the kind of form
+input you want to use.
 
 
+## Slider Options
+
+Sliders require a field called "marks" which is represented by an array formatted { "value": value, "label": label }.
+The label should always be a string, while the value field should be typed based on the SC options type, as should
+the "min", "max", "step", and "scale" values. The "scale" field scales the mark values so that the user see's
+scale * value for the markings. In the example below, the rendered slider goes from 0 to 300, even though
+the values passed to SuperCollider go from 0 to 3. Since sliders display the values as the user drags them,
+this also allows us to make it more UI friendly since a '100' is displayed when the pin is at the '100%' label,
+instead of displaying a '1'.
+
+An example field object is as follows for sliders:
+
+```
+{
+    "type":"slider",
+    "fieldOptions": {
+         "marks": [
+             {
+                 "value":1,
+                 "label":"100%"
+             },
+             {
+                 "value":2,
+                 "label":"200%"
+             }
+         ],
+         "min":0,
+         "max":3,
+         "step":0.05,
+         "scale":100
+     }
+}
+```
 
 
+## Dropdown Options
+
+Dropdowns only require the "labels" field, which consists of an array of objects that have a
+"value" and a "label" field. The label is displayed in the dropdown options, while the value
+is the value passed to SuperCollider and should be typed appropriately.
+
+An example field object for dropdowns is as follows:
+
+```
+{
+    "type":"dropdown",
+    "fieldOptions": {
+        "labels":[
+            {
+                "value":true,
+                "label":"Mix-to-Mono (Default)"
+            },
+            {
+                "value":false,
+                "label":"Stereo"
+            }
+        ]
+    }
+}
+```
