@@ -8,7 +8,7 @@ YourMixerClass : BaseMix {
     start {}
     stop {}
     
-    // Optional: Implement gui{} to enable user interactivity 
+    // Optional: Implement gui{} to allow for user interactivity from their local SuperCollider IDE.
     gui {}
 }
 ```
