@@ -21,35 +21,40 @@ The `new` function represents the class constructor. Arguments passed to new can
 }
 ```
 
-The `start` function implements a routine that (a) defines Synth implementations using `SynthDef` (b) sends the Synths to the server, and (c) signals `BaseMix` that the mix has started. (Note the variable `server` is used in place of the more standard `s`).
+The `start` function implements a routine that (a) defines Synth implementations using `SynthDef` (b) sends the compiled synth to the server, and (c) signals `BaseMix` that the mix has started. (Note the variable `server` is used in place of the more standard `s`). This is done by calling `BaseMix`'s implementation of `sendSynthDef`, which reads the function from the `synthdefs` directory, compiles it into OSC, and sends it to the server. Within the `synthdefs` directory, the file name must be the SynthDef name plus the `.scd` extension. For example: the SynthDef named `JackTripSimpleMix` reads in the implementation from `JackTripSimpleMix.scd`.
 
 ```
-start {
-    var node;
-    var g = 200;
-	
+// starts up all the audio on the server
+start {		
     Routine {
-        
-        // wait for the server to be ready and free all existing nodes
-	serverReady.wait;
-	server.freeAll;
-        
-        // sends a SynthDef to the server. This does not start the execution yet.
-        SynthDef("my_synth", {
-            ...implementation of my_synth. 
-        }).send(server);
+        var b, g, node;
+        serverReady.wait;
+        g = ParGroup.basicNew(server, 200);
 
-	server.sendMsg("/p_new", g, 1, 0);
+        // create a bundle of commands to execute
+        b = server.makeBundle(nil, {
 
-	// wait for server to receive synthdefs
-	server.sync;
+            // this.synthDef implemented in BaseMix
+            // this.synthDef accepts a string for a name, reads in the implementation from
+            // the corresponding file, and sends the compiled version to the server using that
+            // name. This handles both (a) and (b) as described above.
+            this.sendSynthDef("JackTripSimpleMix"); 
 
-        // begin the execution of a synthdef
-	node = Synth("my_synth", [], g, \addToTail);
+            server.freeAll;
+            server.sendMsg("/p_new", 200, 1, 0);
+        });
 
-	// signal that the mix has started
-	this.mixStarted.test = true;
-	this.mixStarted.signal;
+        // wait for server to receive bundle
+        server.sync(nil, b);
+
+        // Creates a Synth Node on the server. The name that is passed in here
+        // must correspond to a name that was previously sent earlier in the routine, so that
+        // the server knows which SynthDef to execute.
+        node = Synth("JackTripSimpleMix", [\mix, defaultMix, \mul, masterVolume], g, \addToTail);
+
+        // signal that the mix has started, handling part (c) as described above.
+        this.mixStarted.test = true;
+        this.mixStarted.signal;
     }.run;
 }
 ```
@@ -99,6 +104,11 @@ An Options object is as follows:
     "conditions": []           /* an array of conditions that affect whether 
                                   this option is currently settable */
     }
+    
+    // Note that for range sliders, "src" be an array of two variable names, and "defaultVal" should be
+    // an array of two Number values. For example, when implementing a BandPass filter, the src might be
+    // "src" : ["hpf", "lpf"] for high pass filter and low pass filter, with "defaultVal" : [20, 20000].
+
 }
 ```
 
@@ -149,11 +159,47 @@ An example field object is as follows for sliders:
          "min":0,
          "max":3,
          "step":0.05,
-         "scale":100
+         "scale":100,
+
+         // Note: if you want your slider to be logarithmically scaled, set "logarithmic" : true. If so,
+         // the "scale" and "step" values will be ignored. If "logarithmic" isn't specified here
+         // it will default to false, in which case the scale and step will apply.
+
+         "logarithmic": false
      }
 }
 ```
 
+## Range Slider Options
+
+Range sliders are basically identical to normal sliders, except that the "src" and "defaultVal" in the option's
+top level should be arrays.
+
+```
+{
+    "src": ["hpf", "lpf"],
+    "label": "Bandpass Filter (Hz)",
+    "type": "number",
+    "defaultVal": [20, 20000],
+    "field": {
+    "type":"range",
+    "fieldOptions":{
+        "marks":[
+            {
+                "value":20,
+                "label":"20"
+            },
+            {
+                "value": 20000,
+                "label": "20000"
+            }
+        ],
+        "logarithmic": true,
+        "min": 20,
+        "max": 20000
+    }
+}
+```
 
 ## Dropdown Options
 
